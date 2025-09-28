@@ -57,6 +57,12 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        wanderlust: {
+          gold: "hsl(var(--wanderlust-gold))",
+          purple: "hsl(var(--wanderlust-purple))",
+          dark: "hsl(var(--wanderlust-dark))",
+          surface: "hsl(var(--wanderlust-surface))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -84,6 +90,18 @@ export default {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "float": "float 6s ease-in-out infinite",
+        "fade-in-up": "fadeInUp 0.8s ease-out forwards",
+        "slide-in-right": "slideInRight 0.6s ease-out forwards",
+      },
+      backgroundImage: {
+        'gradient-hero': 'var(--gradient-hero)',
+        'gradient-card': 'var(--gradient-card)',
+        'gradient-accent': 'var(--gradient-accent)',
+      },
+      boxShadow: {
+        'wanderlust': 'var(--shadow-wanderlust)',
+        'glow': 'var(--shadow-glow)',
       },
     },
   },

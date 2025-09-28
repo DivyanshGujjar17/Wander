@@ -1,0 +1,202 @@
+import { motion } from "framer-motion";
+import { MapPin, Thermometer, Shield, Star } from "lucide-react";
+import { MotionButton } from "@/components/ui/motion-button";
+import destinationsImage from "@/assets/destinations-collage.jpg";
+
+const destinations = [
+  {
+    id: 1,
+    name: "Rajasthan",
+    description: "Land of Kings and Majestic Palaces",
+    temperature: "28°C",
+    safety: "Very Safe",
+    rating: 4.8,
+    highlights: ["Jaipur", "Udaipur", "Jodhpur"],
+  },
+  {
+    id: 2,
+    name: "Kerala",
+    description: "God's Own Country",
+    temperature: "26°C",
+    safety: "Safe",
+    rating: 4.9,
+    highlights: ["Backwaters", "Munnar", "Kochi"],
+  },
+  {
+    id: 3,
+    name: "Himachal Pradesh",
+    description: "Land of Snow Mountains",
+    temperature: "15°C",
+    safety: "Very Safe",
+    rating: 4.7,
+    highlights: ["Shimla", "Manali", "Dharamshala"],
+  },
+  {
+    id: 4,
+    name: "Goa",
+    description: "Tropical Paradise",
+    temperature: "30°C",
+    safety: "Safe",
+    rating: 4.6,
+    highlights: ["Beaches", "Churches", "Nightlife"],
+  },
+  {
+    id: 5,
+    name: "Tamil Nadu",
+    description: "Temple Trail Heritage",
+    temperature: "32°C",
+    safety: "Safe",
+    rating: 4.5,
+    highlights: ["Chennai", "Madurai", "Ooty"],
+  },
+  {
+    id: 6,
+    name: "Uttarakhand",
+    description: "Spiritual & Adventure Hub",
+    temperature: "18°C",
+    safety: "Very Safe",
+    rating: 4.8,
+    highlights: ["Rishikesh", "Nainital", "Haridwar"],
+  },
+];
+
+const DestinationGrid = () => {
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.6,
+      },
+    },
+  };
+
+  return (
+    <section className="py-20 px-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
+            Choose Your Destination
+          </h2>
+          <p className="text-xl text-foreground/80 max-w-2xl mx-auto">
+            Explore the incredible diversity of India. Each destination offers unique experiences, 
+            culture, and adventures waiting to be discovered.
+          </p>
+        </motion.div>
+
+        {/* Destinations Grid */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+        >
+          {destinations.map((destination) => (
+            <motion.div
+              key={destination.id}
+              variants={itemVariants}
+              whileHover={{ scale: 1.02, y: -5 }}
+              className="bg-gradient-card rounded-2xl p-6 border border-wanderlust-gold/10 shadow-wanderlust group cursor-pointer"
+            >
+              {/* Destination Header */}
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-2xl font-bold text-wanderlust-gold mb-2">
+                    {destination.name}
+                  </h3>
+                  <p className="text-foreground/80">{destination.description}</p>
+                </div>
+                <div className="flex items-center gap-1 text-wanderlust-gold">
+                  <Star className="w-4 h-4 fill-current" />
+                  <span className="text-sm font-semibold">{destination.rating}</span>
+                </div>
+              </div>
+
+              {/* Info Cards */}
+              <div className="space-y-3 mb-6">
+                <div className="flex items-center justify-between bg-wanderlust-surface/50 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <Thermometer className="w-4 h-4 text-wanderlust-gold" />
+                    <span className="text-sm">Temperature</span>
+                  </div>
+                  <span className="text-sm font-semibold text-wanderlust-gold">
+                    {destination.temperature}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between bg-wanderlust-surface/50 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-green-400" />
+                    <span className="text-sm">Safety</span>
+                  </div>
+                  <span className="text-sm font-semibold text-green-400">
+                    {destination.safety}
+                  </span>
+                </div>
+              </div>
+
+              {/* Highlights */}
+              <div className="mb-6">
+                <h4 className="text-sm font-semibold text-foreground/80 mb-2">Popular Places:</h4>
+                <div className="flex flex-wrap gap-2">
+                  {destination.highlights.map((highlight, index) => (
+                    <span
+                      key={index}
+                      className="text-xs bg-wanderlust-gold/20 text-wanderlust-gold px-2 py-1 rounded-full"
+                    >
+                      {highlight}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* CTA Button */}
+              <MotionButton
+                variant="explore"
+                className="w-full group-hover:bg-wanderlust-gold/20"
+              >
+                <MapPin className="w-4 h-4" />
+                Explore {destination.name}
+              </MotionButton>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Bottom CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="text-center mt-16"
+        >
+          <p className="text-lg text-foreground/80 mb-6">
+            Ready to start your adventure? Let's plan your perfect trip!
+          </p>
+          <MotionButton variant="wanderlust" size="xl">
+            Plan My Journey
+          </MotionButton>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default DestinationGrid;
