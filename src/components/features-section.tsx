@@ -57,7 +57,7 @@ const FeaturesSection = () => {
   };
 
   return (
-    <section className="py-20 px-6 relative">
+    <section id="features" className="py-20 px-6 relative">
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-20 right-10 w-72 h-72 bg-wanderlust-purple/10 rounded-full blur-3xl" />

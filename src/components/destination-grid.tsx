@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
-import { MapPin, Thermometer, Shield, Star } from "lucide-react";
+import { MapPin, Thermometer, Shield, Star, Search } from "lucide-react";
 import { MotionButton } from "@/components/ui/motion-button";
+import { Input } from "@/components/ui/input";
+import WeatherWidget from "@/components/weather-widget";
 import destinationsImage from "@/assets/destinations-collage.jpg";
+import { useState } from "react";
 
 const destinations = [
   {
@@ -61,6 +64,20 @@ const destinations = [
 ];
 
 const DestinationGrid = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
+
+  // Filter destinations based on search query
+  const filteredDestinations = destinations.filter(destination =>
+    destination.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    destination.highlights.some(highlight => 
+      highlight.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  );
+
+  const handleDestinationClick = (destinationName: string) => {
+    setSelectedDestination(destinationName);
+  };
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -85,7 +102,7 @@ const DestinationGrid = () => {
   return (
     <section className="py-20 px-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Header with Search */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -95,10 +112,32 @@ const DestinationGrid = () => {
           <h2 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
             Choose Your Destination
           </h2>
-          <p className="text-xl text-foreground/80 max-w-2xl mx-auto">
+          <p className="text-xl text-foreground/80 max-w-2xl mx-auto mb-8">
             Explore the incredible diversity of India. Each destination offers unique experiences, 
             culture, and adventures waiting to be discovered.
           </p>
+
+          {/* Search Bar */}
+          <div className="max-w-md mx-auto relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-foreground/60" />
+            <Input
+              type="text"
+              placeholder="Search destinations, places..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-11 pr-4 py-3 w-full bg-wanderlust-surface/50 border-wanderlust-gold/20 focus:border-wanderlust-gold/40 text-foreground placeholder:text-foreground/60 text-center"
+            />
+          </div>
+
+          {searchQuery && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mt-4 text-sm text-foreground/60"
+            >
+              Showing {filteredDestinations.length} results for "{searchQuery}"
+            </motion.p>
+          )}
         </motion.div>
 
         {/* Destinations Grid */}
@@ -109,13 +148,36 @@ const DestinationGrid = () => {
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {destinations.map((destination) => (
+          {filteredDestinations.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="col-span-full text-center py-12"
+            >
+              <p className="text-foreground/60 text-lg">
+                No destinations found matching "{searchQuery}"
+              </p>
+            </motion.div>
+          ) : (
+            filteredDestinations.map((destination) => (
             <motion.div
               key={destination.id}
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="bg-gradient-card rounded-2xl p-6 border border-wanderlust-gold/10 shadow-wanderlust group cursor-pointer"
+              onClick={() => handleDestinationClick(destination.name)}
             >
+              {/* Weather Widget for Selected Destination */}
+              {selectedDestination === destination.name && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mb-4"
+                >
+                  <WeatherWidget city={destination.name} />
+                </motion.div>
+              )}
               {/* Destination Header */}
               <div className="flex items-start justify-between mb-4">
                 <div>
@@ -177,7 +239,8 @@ const DestinationGrid = () => {
                 Explore {destination.name}
               </MotionButton>
             </motion.div>
-          ))}
+          ))
+          )}
         </motion.div>
 
         {/* Bottom CTA */}

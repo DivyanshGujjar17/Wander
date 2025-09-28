@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
 import HeroSection from "@/components/hero-section";
 import DestinationGrid from "@/components/destination-grid";
 import FeaturesSection from "@/components/features-section";
+import AboutSection from "@/components/about-section";
 
 const Index = () => {
   return (
@@ -11,9 +14,18 @@ const Index = () => {
       transition={{ duration: 1 }}
       className="min-h-screen"
     >
-      <HeroSection />
-      <DestinationGrid />
-      <FeaturesSection />
+      <Header />
+      <main>
+        <div id="home">
+          <HeroSection />
+        </div>
+        <div id="destinations">
+          <DestinationGrid />
+        </div>
+        <FeaturesSection />
+        <AboutSection />
+      </main>
+      <Footer />
     </motion.div>
   );
 };

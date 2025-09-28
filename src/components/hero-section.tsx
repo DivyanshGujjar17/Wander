@@ -71,10 +71,10 @@ const HeroSection = () => {
           className="flex flex-col sm:flex-row gap-4 justify-center items-center"
         >
           <MotionButton variant="wanderlust" size="xl">
-            Start Your Journey
+            <a href="#destinations">Start Your Journey</a>
           </MotionButton>
           <MotionButton variant="explore" size="xl">
-            Explore Destinations
+            <a href="#destinations">Explore Destinations</a>
           </MotionButton>
         </motion.div>
 
