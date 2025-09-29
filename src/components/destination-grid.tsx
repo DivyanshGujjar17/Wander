@@ -4,7 +4,9 @@ import { MotionButton } from "@/components/ui/motion-button";
 import { Input } from "@/components/ui/input";
 import WeatherWidget from "@/components/weather-widget";
 import destinationsImage from "@/assets/destinations-collage.jpg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 const destinations = [
   {
@@ -66,6 +68,8 @@ const destinations = [
 const DestinationGrid = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
+  const [locations, setLocations] = useState<any[]>([]);
+  const navigate = useNavigate();
 
   // Filter destinations based on search query
   const filteredDestinations = destinations.filter(destination =>
@@ -75,8 +79,34 @@ const DestinationGrid = () => {
     )
   );
 
+  useEffect(() => {
+    fetchLocations();
+  }, []);
+
+  const fetchLocations = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('locations')
+        .select('*')
+        .order('destination', { ascending: true });
+      
+      if (error) throw error;
+      setLocations(data || []);
+    } catch (error) {
+      console.error('Error fetching locations:', error);
+    }
+  };
+
+  const getLocationsByDestination = (destination: string) => {
+    return locations.filter(location => location.destination === destination);
+  };
+
   const handleDestinationClick = (destinationName: string) => {
-    setSelectedDestination(destinationName);
+    setSelectedDestination(selectedDestination === destinationName ? null : destinationName);
+  };
+
+  const handleLocationClick = (destination: string, locationName: string) => {
+    navigate(`/location/${encodeURIComponent(destination)}/${encodeURIComponent(locationName)}`);
   };
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -230,13 +260,47 @@ const DestinationGrid = () => {
                 </div>
               </div>
 
+              {/* Locations List */}
+              {selectedDestination === destination.name && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mb-4 space-y-2"
+                >
+                  {getLocationsByDestination(destination.name).map((location) => (
+                    <motion.button
+                      key={location.id}
+                      onClick={() => handleLocationClick(destination.name, location.name)}
+                      className="w-full text-left bg-wanderlust-surface/30 hover:bg-wanderlust-surface/50 rounded-lg p-3 transition-all"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-semibold text-wanderlust-gold">{location.name}</h4>
+                          <p className="text-sm text-foreground/60">{location.description}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex items-center gap-1 text-wanderlust-gold font-semibold">
+                            <span>₹{location.base_price.toLocaleString()}</span>
+                          </div>
+                          <p className="text-xs text-foreground/60">per person</p>
+                        </div>
+                      </div>
+                    </motion.button>
+                  ))}
+                </motion.div>
+              )}
+
               {/* CTA Button */}
               <MotionButton
                 variant="explore"
                 className="w-full group-hover:bg-wanderlust-gold/20"
+                onClick={() => handleDestinationClick(destination.name)}
               >
                 <MapPin className="w-4 h-4" />
-                Explore {destination.name}
+                {selectedDestination === destination.name ? 'Hide Locations' : `Explore ${destination.name}`}
               </MotionButton>
             </motion.div>
           ))

@@ -14,7 +14,148 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          booking_date: string
+          created_at: string
+          id: string
+          location_id: string
+          number_of_people: number
+          status: string
+          total_price: number
+          updated_at: string
+          upi_id: string
+          user_id: string
+        }
+        Insert: {
+          booking_date: string
+          created_at?: string
+          id?: string
+          location_id: string
+          number_of_people: number
+          status?: string
+          total_price: number
+          updated_at?: string
+          upi_id: string
+          user_id: string
+        }
+        Update: {
+          booking_date?: string
+          created_at?: string
+          id?: string
+          location_id?: string
+          number_of_people?: number
+          status?: string
+          total_price?: number
+          updated_at?: string
+          upi_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      locations: {
+        Row: {
+          base_price: number
+          created_at: string
+          description: string | null
+          destination: string
+          id: string
+          image_url: string | null
+          name: string
+        }
+        Insert: {
+          base_price: number
+          created_at?: string
+          description?: string | null
+          destination: string
+          id?: string
+          image_url?: string | null
+          name: string
+        }
+        Update: {
+          base_price?: number
+          created_at?: string
+          description?: string | null
+          destination?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      travelers: {
+        Row: {
+          age: number | null
+          booking_id: string
+          created_at: string
+          id: string
+          id_number: string
+          id_type: string
+          name: string
+        }
+        Insert: {
+          age?: number | null
+          booking_id: string
+          created_at?: string
+          id?: string
+          id_number: string
+          id_type?: string
+          name: string
+        }
+        Update: {
+          age?: number | null
+          booking_id?: string
+          created_at?: string
+          id?: string
+          id_number?: string
+          id_type?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travelers_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

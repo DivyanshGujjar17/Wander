@@ -1,12 +1,35 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Menu, X, MapPin, Compass } from "lucide-react";
+import { Search, Menu, X, MapPin, Compass, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { MotionButton } from "@/components/ui/motion-button";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/hooks/use-toast";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Signed out successfully",
+        description: "Come back soon!",
+      });
+      navigate('/');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to sign out",
+        variant: "destructive",
+      });
+    }
+  };
 
   const navigationItems = [
     { name: "Home", href: "#home" },
@@ -34,17 +57,19 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="flex items-center gap-2 cursor-pointer"
-          >
-            <div className="w-10 h-10 bg-gradient-accent rounded-lg flex items-center justify-center shadow-glow">
-              <Compass className="w-6 h-6 text-wanderlust-dark" />
-            </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
-              Wanderland
-            </span>
-          </motion.div>
+          <Link to="/">
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-2 cursor-pointer"
+            >
+              <div className="w-10 h-10 bg-gradient-accent rounded-lg flex items-center justify-center shadow-glow">
+                <Compass className="w-6 h-6 text-wanderlust-dark" />
+              </div>
+              <span className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
+                Wanderland
+              </span>
+            </motion.div>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-8">
@@ -76,12 +101,25 @@ const Header = () => {
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            <MotionButton variant="ghost" size="sm">
-              Sign In
-            </MotionButton>
-            <MotionButton variant="wanderlust" size="sm">
-              Plan Trip
-            </MotionButton>
+            {user ? (
+              <div className="flex items-center gap-4">
+                <span className="text-sm text-foreground/80">
+                  Welcome, {user.email}
+                </span>
+                <MotionButton 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleSignOut}
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign Out
+                </MotionButton>
+              </div>
+            ) : (
+              <MotionButton variant="outline" size="sm" onClick={() => navigate('/auth')}>
+                Login / Sign Up
+              </MotionButton>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -134,12 +172,25 @@ const Header = () => {
 
             {/* Mobile CTA Buttons */}
             <div className="flex flex-col gap-2 pt-2">
-              <MotionButton variant="ghost" size="sm" className="w-full">
-                Sign In
-              </MotionButton>
-              <MotionButton variant="wanderlust" size="sm" className="w-full">
-                Plan Trip
-              </MotionButton>
+              {user ? (
+                <div className="flex flex-col gap-4">
+                  <div className="text-sm text-foreground/80 text-center">
+                    Welcome, {user.email}
+                  </div>
+                  <MotionButton 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={handleSignOut}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sign Out
+                  </MotionButton>
+                </div>
+              ) : (
+                <MotionButton variant="outline" className="w-full" onClick={() => navigate('/auth')}>
+                  Login / Sign Up
+                </MotionButton>
+              )}
             </div>
           </div>
         </motion.div>
