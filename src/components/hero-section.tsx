@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { MapPin, Compass, Star } from "lucide-react";
 import { MotionButton } from "@/components/ui/motion-button";
-import heroImage from "@/assets/hero-india.jpg";
+import heroImage from "@/assets/hero-rammandir.jpg";
 
 const HeroSection = () => {
   return (
@@ -10,10 +10,10 @@ const HeroSection = () => {
       <div className="absolute inset-0 z-0">
         <img 
           src={heroImage} 
-          alt="Beautiful destinations across India" 
+          alt="Ram Mandir Ayodhya - Beautiful destinations across India" 
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-wanderlust-dark/80 via-wanderlust-dark/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/50 to-transparent backdrop-blur-[2px]" />
       </div>
 
       {/* Floating Elements */}
@@ -48,7 +48,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.2 }}
         >
-          <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-wanderlust-gold via-wanderlust-purple to-wanderlust-gold bg-clip-text text-transparent">
+          <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-wanderlust-gold via-wanderlust-purple to-wanderlust-gold bg-clip-text text-transparent drop-shadow-lg">
             Wanderland
           </h1>
         </motion.div>
@@ -58,7 +58,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.5 }}
         >
-          <p className="text-xl md:text-2xl text-foreground/90 mb-8 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl md:text-2xl text-foreground mb-8 max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-sm">
             Discover the magic of India. From ancient temples to pristine beaches, 
             let us guide you through an unforgettable journey.
           </p>

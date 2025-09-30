@@ -89,16 +89,24 @@ const LocationDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-wanderlust-dark flex items-center justify-center">
-        <div className="text-wanderlust-gold">Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex items-center gap-2 text-wanderlust-gold">
+          <div className="animate-spin w-6 h-6 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+          <span>Loading...</span>
+        </div>
       </div>
     );
   }
 
   if (!location) {
     return (
-      <div className="min-h-screen bg-wanderlust-dark flex items-center justify-center">
-        <div className="text-foreground/60">Location not found</div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-foreground mb-2">Location not found</h2>
+          <MotionButton onClick={() => navigate('/')} variant="outline" className="mt-4">
+            Back to Home
+          </MotionButton>
+        </div>
       </div>
     );
   }
@@ -106,15 +114,15 @@ const LocationDetails = () => {
   const totalPrice = location.base_price * numberOfPeople;
 
   return (
-    <div className="min-h-screen bg-wanderlust-dark">
-      <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="min-h-screen bg-background">
+      <div className="max-w-6xl mx-auto px-6 py-12">
         <motion.button
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-wanderlust-gold hover:text-wanderlust-gold/80 mb-8"
+          className="flex items-center gap-2 text-wanderlust-gold hover:text-wanderlust-purple mb-8 font-medium transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           Back to Destinations
         </motion.button>
 
@@ -125,39 +133,64 @@ const LocationDetails = () => {
           className="grid grid-cols-1 lg:grid-cols-2 gap-8"
         >
           {/* Location Info */}
-          <div>
-            <div className="bg-gradient-card rounded-2xl p-8 border border-wanderlust-gold/10 shadow-wanderlust">
-              <div className="flex items-center gap-2 text-wanderlust-gold/60 mb-2">
-                <MapPin className="w-4 h-4" />
-                <span className="text-sm">{location.destination}</span>
+          <div className="space-y-6">
+            {/* Hero Image */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="relative h-80 rounded-2xl overflow-hidden shadow-xl"
+            >
+              <img 
+                src={`https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&h=600&fit=crop`}
+                alt={location.name}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+              <div className="absolute bottom-6 left-6">
+                <div className="flex items-center gap-2 text-white/90 mb-2">
+                  <MapPin className="w-4 h-4" />
+                  <span className="text-sm font-medium">{location.destination}</span>
+                </div>
+                <h1 className="text-4xl font-bold text-white drop-shadow-lg">
+                  {location.name}
+                </h1>
               </div>
-              
-              <h1 className="text-4xl font-bold text-wanderlust-gold mb-4">
-                {location.name}
-              </h1>
-              
-              <p className="text-foreground/80 text-lg mb-6">
+            </motion.div>
+
+            {/* Description Card */}
+            <Card className="bg-white/80 backdrop-blur-sm border-wanderlust-gold/20 p-6 shadow-card">
+              <h2 className="text-2xl font-bold text-foreground mb-4">About This Destination</h2>
+              <p className="text-foreground/80 text-lg leading-relaxed mb-6">
                 {location.description}
               </p>
 
-              <div className="bg-wanderlust-surface/50 rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-foreground/80">Base Price per person</span>
-                  <div className="flex items-center gap-1 text-wanderlust-gold font-bold text-xl">
-                    <IndianRupee className="w-5 h-5" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-lg p-4 border border-wanderlust-gold/20">
+                  <div className="text-sm text-foreground/60 mb-1">Starting From</div>
+                  <div className="flex items-center gap-1 text-wanderlust-gold font-bold text-2xl">
+                    <IndianRupee className="w-6 h-6" />
                     <span>{location.base_price.toLocaleString()}</span>
                   </div>
+                  <div className="text-xs text-foreground/60 mt-1">per person</div>
+                </div>
+
+                <div className="bg-gradient-to-br from-wanderlust-purple/10 to-wanderlust-gold/10 rounded-lg p-4 border border-wanderlust-purple/20">
+                  <div className="text-sm text-foreground/60 mb-1">Best Time</div>
+                  <div className="text-foreground font-semibold text-lg">Year Round</div>
+                  <div className="text-xs text-foreground/60 mt-1">Available anytime</div>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Booking Form */}
           <div>
-            <Card className="bg-gradient-card border-wanderlust-gold/10 p-6">
-              <h2 className="text-2xl font-bold text-wanderlust-gold mb-6">
+            <Card className="bg-white/90 backdrop-blur-sm border-wanderlust-gold/20 p-8 shadow-xl sticky top-8">
+              <h2 className="text-2xl font-bold text-foreground mb-2">
                 Book Your Trip
               </h2>
+              <p className="text-foreground/60 text-sm mb-6">Fill in the details to proceed with your booking</p>
 
               <div className="space-y-6">
                 <div>
@@ -195,17 +228,17 @@ const LocationDetails = () => {
                   </div>
                 </div>
 
-                <div className="bg-wanderlust-surface/50 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-foreground/80">Base Price</span>
-                    <span className="text-foreground/80">
+                <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-5 border border-wanderlust-gold/20">
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-foreground/10">
+                    <span className="text-foreground/70">Base Price</span>
+                    <span className="text-foreground font-medium">
                       ₹{location.base_price.toLocaleString()} × {numberOfPeople}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between font-bold text-lg">
-                    <span className="text-wanderlust-gold">Total Amount</span>
-                    <div className="flex items-center gap-1 text-wanderlust-gold">
-                      <IndianRupee className="w-5 h-5" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-foreground font-semibold text-lg">Total Amount</span>
+                    <div className="flex items-center gap-1 text-wanderlust-gold font-bold text-2xl">
+                      <IndianRupee className="w-6 h-6" />
                       <span>{totalPrice.toLocaleString()}</span>
                     </div>
                   </div>
@@ -214,10 +247,16 @@ const LocationDetails = () => {
                 <MotionButton
                   onClick={handleBookNow}
                   variant="wanderlust"
-                  className="w-full"
+                  className="w-full text-lg py-6"
                 >
-                  {user ? 'Book Now' : 'Login to Book'}
+                  {user ? 'Proceed to Payment' : 'Login to Book'}
                 </MotionButton>
+                
+                {!user && (
+                  <p className="text-center text-sm text-foreground/60 mt-3">
+                    You'll be redirected to login
+                  </p>
+                )}
               </div>
             </Card>
           </div>

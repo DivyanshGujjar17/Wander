@@ -52,7 +52,7 @@ const Header = () => {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8 }}
-      className="fixed top-0 left-0 right-0 z-50 bg-wanderlust-dark/80 backdrop-blur-lg border-b border-wanderlust-gold/10"
+      className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-b border-wanderlust-gold/20 shadow-sm"
     >
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
@@ -62,8 +62,8 @@ const Header = () => {
               whileHover={{ scale: 1.05 }}
               className="flex items-center gap-2 cursor-pointer"
             >
-              <div className="w-10 h-10 bg-gradient-accent rounded-lg flex items-center justify-center shadow-glow">
-                <Compass className="w-6 h-6 text-wanderlust-dark" />
+              <div className="w-10 h-10 bg-gradient-accent rounded-lg flex items-center justify-center shadow-lg">
+                <Compass className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
                 Wanderland
@@ -94,7 +94,7 @@ const Header = () => {
                 placeholder="Search destinations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-64 bg-wanderlust-surface/50 border-wanderlust-gold/20 focus:border-wanderlust-gold/40 text-foreground placeholder:text-foreground/60"
+                className="pl-10 pr-4 py-2 w-64 bg-wanderlust-surface border-wanderlust-gold/30 focus:border-wanderlust-gold text-foreground placeholder:text-foreground/60"
               />
             </form>
           </div>
@@ -152,7 +152,7 @@ const Header = () => {
                 placeholder="Search destinations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-wanderlust-surface/50 border-wanderlust-gold/20 focus:border-wanderlust-gold/40"
+                className="pl-10 pr-4 py-2 w-full bg-wanderlust-surface border-wanderlust-gold/30 focus:border-wanderlust-gold"
               />
             </form>
 

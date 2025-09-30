@@ -15,8 +15,8 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        wanderlust: "bg-gradient-accent text-wanderlust-dark font-semibold shadow-glow hover:shadow-wanderlust transform hover:scale-105 transition-all duration-300",
-        explore: "bg-wanderlust-surface text-foreground border border-wanderlust-gold/20 hover:border-wanderlust-gold/40 hover:bg-wanderlust-gold/10 backdrop-blur-sm",
+        wanderlust: "bg-gradient-accent text-white font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300",
+        explore: "bg-gradient-to-r from-wanderlust-gold/10 to-wanderlust-purple/10 text-foreground border border-wanderlust-gold/30 hover:border-wanderlust-gold hover:from-wanderlust-gold/20 hover:to-wanderlust-purple/20 backdrop-blur-sm font-medium",
       },
       size: {
         default: "h-10 px-4 py-2",

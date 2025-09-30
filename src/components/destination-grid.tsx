@@ -69,6 +69,8 @@ const DestinationGrid = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
   const [locations, setLocations] = useState<any[]>([]);
+  const [destinationInfo, setDestinationInfo] = useState<{ [key: string]: string }>({});
+  const [loadingInfo, setLoadingInfo] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // Filter destinations based on search query
@@ -101,8 +103,30 @@ const DestinationGrid = () => {
     return locations.filter(location => location.destination === destination);
   };
 
-  const handleDestinationClick = (destinationName: string) => {
-    setSelectedDestination(selectedDestination === destinationName ? null : destinationName);
+  const handleDestinationClick = async (destinationName: string) => {
+    const isOpening = selectedDestination !== destinationName;
+    setSelectedDestination(isOpening ? destinationName : null);
+    
+    // Fetch AI-powered destination info if opening and not already loaded
+    if (isOpening && !destinationInfo[destinationName]) {
+      setLoadingInfo(destinationName);
+      try {
+        const { data, error } = await supabase.functions.invoke('destination-info', {
+          body: { destination: destinationName }
+        });
+        
+        if (error) throw error;
+        setDestinationInfo(prev => ({ ...prev, [destinationName]: data.info }));
+      } catch (error) {
+        console.error('Error fetching destination info:', error);
+        setDestinationInfo(prev => ({ 
+          ...prev, 
+          [destinationName]: 'Unable to load destination information at this time.' 
+        }));
+      } finally {
+        setLoadingInfo(null);
+      }
+    }
   };
 
   const handleLocationClick = (destination: string, locationName: string) => {
@@ -194,29 +218,43 @@ const DestinationGrid = () => {
               key={destination.id}
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
-              className="bg-gradient-card rounded-2xl p-6 border border-wanderlust-gold/10 shadow-wanderlust group cursor-pointer"
+              className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-wanderlust-gold/20 shadow-lg hover:shadow-xl group cursor-pointer transition-all"
               onClick={() => handleDestinationClick(destination.name)}
             >
-              {/* Weather Widget for Selected Destination */}
+              {/* AI Info & Weather Widget for Selected Destination */}
               {selectedDestination === destination.name && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mb-4"
+                  className="mb-4 space-y-3"
                 >
+                  {/* AI-Powered Destination Info */}
+                  <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-4 border border-wanderlust-gold/20">
+                    {loadingInfo === destination.name ? (
+                      <div className="flex items-center gap-2 text-sm text-foreground/60">
+                        <div className="animate-spin w-4 h-4 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                        <span>Loading destination insights...</span>
+                      </div>
+                    ) : (
+                      <div className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
+                        {destinationInfo[destination.name] || 'Loading...'}
+                      </div>
+                    )}
+                  </div>
+                  
                   <WeatherWidget city={destination.name} />
                 </motion.div>
               )}
               {/* Destination Header */}
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-2xl font-bold text-wanderlust-gold mb-2">
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent mb-2">
                     {destination.name}
                   </h3>
-                  <p className="text-foreground/80">{destination.description}</p>
+                  <p className="text-foreground">{destination.description}</p>
                 </div>
-                <div className="flex items-center gap-1 text-wanderlust-gold">
+                <div className="flex items-center gap-1 text-wanderlust-gold bg-wanderlust-gold/10 px-2 py-1 rounded-full">
                   <Star className="w-4 h-4 fill-current" />
                   <span className="text-sm font-semibold">{destination.rating}</span>
                 </div>
@@ -224,22 +262,22 @@ const DestinationGrid = () => {
 
               {/* Info Cards */}
               <div className="space-y-3 mb-6">
-                <div className="flex items-center justify-between bg-wanderlust-surface/50 rounded-lg p-3">
+                <div className="flex items-center justify-between bg-gradient-to-r from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-lg p-3 border border-wanderlust-gold/20">
                   <div className="flex items-center gap-2">
                     <Thermometer className="w-4 h-4 text-wanderlust-gold" />
-                    <span className="text-sm">Temperature</span>
+                    <span className="text-sm font-medium text-foreground">Temperature</span>
                   </div>
-                  <span className="text-sm font-semibold text-wanderlust-gold">
+                  <span className="text-sm font-bold text-wanderlust-gold">
                     {destination.temperature}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between bg-wanderlust-surface/50 rounded-lg p-3">
+                <div className="flex items-center justify-between bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-green-400" />
-                    <span className="text-sm">Safety</span>
+                    <Shield className="w-4 h-4 text-green-600" />
+                    <span className="text-sm font-medium text-foreground">Safety</span>
                   </div>
-                  <span className="text-sm font-semibold text-green-400">
+                  <span className="text-sm font-bold text-green-600">
                     {destination.safety}
                   </span>
                 </div>
@@ -247,12 +285,12 @@ const DestinationGrid = () => {
 
               {/* Highlights */}
               <div className="mb-6">
-                <h4 className="text-sm font-semibold text-foreground/80 mb-2">Popular Places:</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-2">Popular Places:</h4>
                 <div className="flex flex-wrap gap-2">
                   {destination.highlights.map((highlight, index) => (
                     <span
                       key={index}
-                      className="text-xs bg-wanderlust-gold/20 text-wanderlust-gold px-2 py-1 rounded-full"
+                      className="text-xs bg-gradient-to-r from-wanderlust-gold/20 to-wanderlust-purple/20 text-foreground font-medium px-3 py-1 rounded-full border border-wanderlust-gold/30"
                     >
                       {highlight}
                     </span>
@@ -260,7 +298,7 @@ const DestinationGrid = () => {
                 </div>
               </div>
 
-              {/* Locations List */}
+              {/* Available Locations List */}
               {selectedDestination === destination.name && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
@@ -268,11 +306,18 @@ const DestinationGrid = () => {
                   exit={{ opacity: 0, height: 0 }}
                   className="mb-4 space-y-2"
                 >
-                  {getLocationsByDestination(destination.name).map((location) => (
+                  <h4 className="text-sm font-semibold text-wanderlust-gold mb-2">Available Visits:</h4>
+                  {getLocationsByDestination(destination.name).length === 0 ? (
+                    <p className="text-sm text-foreground/60 text-center py-4">No locations available currently</p>
+                  ) : (
+                    getLocationsByDestination(destination.name).map((location) => (
                     <motion.button
                       key={location.id}
-                      onClick={() => handleLocationClick(destination.name, location.name)}
-                      className="w-full text-left bg-wanderlust-surface/30 hover:bg-wanderlust-surface/50 rounded-lg p-3 transition-all"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLocationClick(destination.name, location.name);
+                      }}
+                      className="w-full text-left bg-gradient-to-r from-wanderlust-surface to-white hover:from-wanderlust-gold/10 hover:to-wanderlust-purple/10 rounded-lg p-3 transition-all border border-transparent hover:border-wanderlust-gold/30"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
@@ -289,18 +334,22 @@ const DestinationGrid = () => {
                         </div>
                       </div>
                     </motion.button>
-                  ))}
+                    ))
+                  )}
                 </motion.div>
               )}
 
               {/* CTA Button */}
               <MotionButton
                 variant="explore"
-                className="w-full group-hover:bg-wanderlust-gold/20"
-                onClick={() => handleDestinationClick(destination.name)}
+                className="w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDestinationClick(destination.name);
+                }}
               >
                 <MapPin className="w-4 h-4" />
-                {selectedDestination === destination.name ? 'Hide Locations' : `Explore ${destination.name}`}
+                {selectedDestination === destination.name ? 'Hide Details' : `Explore ${destination.name}`}
               </MotionButton>
             </motion.div>
           ))
@@ -317,7 +366,16 @@ const DestinationGrid = () => {
           <p className="text-lg text-foreground/80 mb-6">
             Ready to start your adventure? Let's plan your perfect trip!
           </p>
-          <MotionButton variant="wanderlust" size="xl">
+          <MotionButton 
+            variant="wanderlust" 
+            size="xl"
+            onClick={() => {
+              const firstDestination = filteredDestinations[0];
+              if (firstDestination) {
+                document.getElementById('destinations')?.scrollIntoView({ behavior: 'smooth' });
+              }
+            }}
+          >
             Plan My Journey
           </MotionButton>
         </motion.div>

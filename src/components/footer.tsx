@@ -55,7 +55,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-wanderlust-dark border-t border-wanderlust-gold/10">
+    <footer className="bg-gradient-to-br from-wanderlust-surface to-white border-t border-wanderlust-gold/20">
       <div className="max-w-7xl mx-auto px-6 py-16">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
@@ -68,8 +68,8 @@ const Footer = () => {
               className="mb-6"
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-gradient-accent rounded-xl flex items-center justify-center shadow-glow">
-                  <Compass className="w-7 h-7 text-wanderlust-dark" />
+                <div className="w-12 h-12 bg-gradient-accent rounded-xl flex items-center justify-center shadow-lg">
+                  <Compass className="w-7 h-7 text-white" />
                 </div>
                 <span className="text-3xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
                   Wanderland
@@ -130,7 +130,7 @@ const Footer = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="bg-gradient-card rounded-2xl p-8 mb-12 border border-wanderlust-gold/10"
+          className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 mb-12 border border-wanderlust-gold/20 shadow-lg"
         >
           <div className="text-center mb-6">
             <h3 className="text-2xl font-bold text-wanderlust-gold mb-2">
@@ -144,12 +144,12 @@ const Footer = () => {
             <input
               type="email"
               placeholder="Enter your email"
-              className="flex-1 px-4 py-3 bg-wanderlust-surface/50 border border-wanderlust-gold/20 rounded-lg focus:border-wanderlust-gold/40 focus:outline-none text-foreground placeholder:text-foreground/60"
+              className="flex-1 px-4 py-3 bg-wanderlust-surface border border-wanderlust-gold/30 rounded-lg focus:border-wanderlust-gold focus:outline-none text-foreground placeholder:text-foreground/60"
             />
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-6 py-3 bg-gradient-accent text-wanderlust-dark font-semibold rounded-lg shadow-glow hover:shadow-wanderlust transition-all duration-300"
+              className="px-6 py-3 bg-gradient-accent text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Subscribe
             </motion.button>
@@ -157,7 +157,7 @@ const Footer = () => {
         </motion.div>
 
         {/* Bottom Section */}
-        <div className="border-t border-wanderlust-gold/10 pt-8">
+        <div className="border-t border-wanderlust-gold/20 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             {/* Copyright */}
             <motion.div
@@ -183,7 +183,7 @@ const Footer = () => {
                   key={social.name}
                   href={social.href}
                   whileHover={{ scale: 1.2, y: -2 }}
-                  className="w-10 h-10 bg-wanderlust-surface/50 rounded-lg flex items-center justify-center text-foreground/60 hover:text-wanderlust-gold hover:bg-wanderlust-gold/10 transition-all duration-300"
+                  className="w-10 h-10 bg-wanderlust-surface rounded-lg flex items-center justify-center text-foreground/60 hover:text-wanderlust-gold hover:bg-wanderlust-gold/20 transition-all duration-300 shadow-sm"
                 >
                   <social.icon className="w-5 h-5" />
                 </motion.a>
