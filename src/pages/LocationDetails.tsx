@@ -28,6 +28,8 @@ const LocationDetails = () => {
   const [numberOfPeople, setNumberOfPeople] = useState(1);
   const [bookingDate, setBookingDate] = useState('');
   const [loading, setLoading] = useState(true);
+  const [locationDetails, setLocationDetails] = useState<string>('');
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
   useEffect(() => {
     fetchLocation();
@@ -44,6 +46,9 @@ const LocationDetails = () => {
 
       if (error) throw error;
       setLocation(data);
+      
+      // Fetch detailed AI information about this specific location
+      fetchLocationDetails(data.name, data.destination);
     } catch (error) {
       console.error('Error fetching location:', error);
       toast({
@@ -53,6 +58,23 @@ const LocationDetails = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchLocationDetails = async (name: string, dest: string) => {
+    setLoadingDetails(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('destination-info', {
+        body: { destination: `${name}, ${dest}` }
+      });
+      
+      if (error) throw error;
+      setLocationDetails(data.info);
+    } catch (error) {
+      console.error('Error fetching location details:', error);
+      setLocationDetails('Discover the beauty and culture of this amazing destination.');
+    } finally {
+      setLoadingDetails(false);
     }
   };
 
@@ -90,9 +112,12 @@ const LocationDetails = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex items-center gap-2 text-wanderlust-gold">
-          <div className="animate-spin w-6 h-6 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
-          <span>Loading...</span>
+        <div className="text-center">
+          <div className="flex items-center justify-center gap-3 text-wanderlust-gold mb-4">
+            <div className="animate-spin w-8 h-8 border-3 border-wanderlust-gold border-t-transparent rounded-full"></div>
+            <span className="text-xl font-semibold">Loading destination...</span>
+          </div>
+          <p className="text-foreground/60">Preparing your journey details</p>
         </div>
       </div>
     );
@@ -142,7 +167,21 @@ const LocationDetails = () => {
               className="relative h-80 rounded-2xl overflow-hidden shadow-xl"
             >
               <img 
-                src={`https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&h=600&fit=crop`}
+                src={`https://images.unsplash.com/photo-${
+                  location.destination === 'Rajasthan' && location.name === 'Jaipur' ? '1599661046289-c6f1e72e1c3e' :
+                  location.destination === 'Rajasthan' && location.name === 'Udaipur' ? '1609920658906-8223bd289001' :
+                  location.destination === 'Rajasthan' && location.name === 'Jodhpur' ? '1609137144316-755e91c8c1f1' :
+                  location.destination === 'Kerala' && location.name === 'Kochi' ? '1593693397690-362cb9666fc2' :
+                  location.destination === 'Kerala' && location.name === 'Munnar' ? '1602216056096-3b40cc0c9944' :
+                  location.destination === 'Kerala' && location.name === 'Alleppey' ? '1602218452440-d6c83e15fa6f' :
+                  location.destination === 'Goa' ? '1512343879784-a960bf40e7f2' :
+                  location.destination === 'Himachal Pradesh' && location.name === 'Manali' ? '1626621341517-bbf3d9990a23' :
+                  location.destination === 'Himachal Pradesh' && location.name === 'Shimla' ? '1606116331852-84409e84f9f6' :
+                  location.destination === 'Tamil Nadu' && location.name === 'Chennai' ? '1582510003544-4d00b7f74220' :
+                  location.destination === 'Tamil Nadu' && location.name === 'Madurai' ? '1567157419626-8f5f5c4d7ac4' :
+                  location.destination === 'Uttarakhand' && location.name === 'Rishikesh' ? '1626621341517-bbf3d9990a23' :
+                  '1524492412937-b28074a5d7da'
+                }?w=800&h=600&fit=crop`}
                 alt={location.name}
                 className="w-full h-full object-cover"
               />
@@ -164,6 +203,31 @@ const LocationDetails = () => {
               <p className="text-foreground/80 text-lg leading-relaxed mb-6">
                 {location.description}
               </p>
+
+              {/* AI-Powered Location Details */}
+              <div className="mb-6 bg-gradient-to-br from-wanderlust-gold/5 to-wanderlust-purple/5 rounded-xl p-5 border border-wanderlust-gold/20">
+                <h3 className="text-lg font-bold text-wanderlust-gold mb-3 flex items-center gap-2">
+                  <MapPin className="w-5 h-5" />
+                  Popular Places & Attractions
+                </h3>
+                {loadingDetails ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-foreground/60 mb-3">
+                      <div className="animate-spin w-4 h-4 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                      <span className="text-sm font-medium">Loading detailed information...</span>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-4 bg-wanderlust-surface rounded shimmer"></div>
+                      <div className="h-4 bg-wanderlust-surface rounded shimmer" style={{ animationDelay: '0.1s' }}></div>
+                      <div className="h-4 bg-wanderlust-surface rounded shimmer w-3/4" style={{ animationDelay: '0.2s' }}></div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
+                    {locationDetails}
+                  </div>
+                )}
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-lg p-4 border border-wanderlust-gold/20">

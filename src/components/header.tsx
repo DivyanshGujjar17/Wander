@@ -6,6 +6,7 @@ import { MotionButton } from "@/components/ui/motion-button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -39,11 +40,30 @@ const Header = () => {
     { name: "Contact", href: "#contact" },
   ];
 
-  const handleSearch = (e: React.FormEvent) => {
+  const [searchResults, setSearchResults] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      // TODO: Implement search functionality
-      console.log("Searching for:", searchQuery);
+      setIsSearching(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('destination-info', {
+          body: { destination: searchQuery }
+        });
+        
+        if (error) throw error;
+        setSearchResults(data.info);
+      } catch (error) {
+        console.error('Error searching:', error);
+        toast({
+          title: "Search Error",
+          description: "Unable to fetch information. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsSearching(false);
+      }
     }
   };
 
@@ -86,7 +106,7 @@ const Header = () => {
           </nav>
 
           {/* Search Bar */}
-          <div className="hidden md:block">
+          <div className="hidden md:block relative">
             <form onSubmit={handleSearch} className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
               <Input
@@ -97,6 +117,40 @@ const Header = () => {
                 className="pl-10 pr-4 py-2 w-64 bg-wanderlust-surface border-wanderlust-gold/30 focus:border-wanderlust-gold text-foreground placeholder:text-foreground/60"
               />
             </form>
+            
+            {/* Search Results Dropdown */}
+            {searchResults && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border border-wanderlust-gold/20 p-4 max-h-96 overflow-y-auto z-50"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold text-wanderlust-gold">Search Results</h3>
+                  <button
+                    onClick={() => {
+                      setSearchResults(null);
+                      setSearchQuery("");
+                    }}
+                    className="text-foreground/60 hover:text-foreground"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
+                  {searchResults}
+                </div>
+              </motion.div>
+            )}
+            
+            {isSearching && (
+              <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-xl border border-wanderlust-gold/20 p-4 z-50">
+                <div className="flex items-center gap-2 text-foreground/60">
+                  <div className="animate-spin w-4 h-4 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                  <span className="text-sm">Searching...</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* CTA Buttons */}
@@ -145,16 +199,52 @@ const Header = () => {
         >
           <div className="pt-4 pb-2 space-y-4">
             {/* Mobile Search */}
-            <form onSubmit={handleSearch} className="relative md:hidden">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
-              <Input
-                type="text"
-                placeholder="Search destinations..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full bg-wanderlust-surface border-wanderlust-gold/30 focus:border-wanderlust-gold"
-              />
-            </form>
+            <div className="md:hidden">
+              <form onSubmit={handleSearch} className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
+                <Input
+                  type="text"
+                  placeholder="Search destinations..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 pr-4 py-2 w-full bg-wanderlust-surface border-wanderlust-gold/30 focus:border-wanderlust-gold"
+                />
+              </form>
+              
+              {/* Mobile Search Results */}
+              {searchResults && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-2 bg-white rounded-xl shadow-xl border border-wanderlust-gold/20 p-4 max-h-64 overflow-y-auto"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-wanderlust-gold text-sm">Search Results</h3>
+                    <button
+                      onClick={() => {
+                        setSearchResults(null);
+                        setSearchQuery("");
+                      }}
+                      className="text-foreground/60 hover:text-foreground"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="text-xs text-foreground/80 leading-relaxed whitespace-pre-line">
+                    {searchResults}
+                  </div>
+                </motion.div>
+              )}
+              
+              {isSearching && (
+                <div className="mt-2 bg-white rounded-xl shadow-xl border border-wanderlust-gold/20 p-3">
+                  <div className="flex items-center gap-2 text-foreground/60">
+                    <div className="animate-spin w-4 h-4 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                    <span className="text-xs">Searching...</span>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Mobile Navigation */}
             <nav className="space-y-2">

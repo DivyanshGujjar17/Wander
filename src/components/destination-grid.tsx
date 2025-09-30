@@ -206,11 +206,21 @@ const DestinationGrid = () => {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="col-span-full text-center py-12"
+              className="col-span-full text-center py-16"
             >
-              <p className="text-foreground/60 text-lg">
-                No destinations found matching "{searchQuery}"
-              </p>
+              <div className="max-w-md mx-auto">
+                <Search className="w-16 h-16 mx-auto mb-4 text-foreground/30" />
+                <h3 className="text-2xl font-bold text-foreground mb-2">No Results Found</h3>
+                <p className="text-foreground/60 text-lg mb-6">
+                  No destinations found matching "{searchQuery}"
+                </p>
+                <MotionButton 
+                  variant="outline" 
+                  onClick={() => setSearchQuery("")}
+                >
+                  Clear Search
+                </MotionButton>
+              </div>
             </motion.div>
           ) : (
             filteredDestinations.map((destination) => (
@@ -246,17 +256,35 @@ const DestinationGrid = () => {
                   <WeatherWidget city={destination.name} />
                 </motion.div>
               )}
-              {/* Destination Header */}
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent mb-2">
-                    {destination.name}
-                  </h3>
-                  <p className="text-foreground">{destination.description}</p>
-                </div>
-                <div className="flex items-center gap-1 text-wanderlust-gold bg-wanderlust-gold/10 px-2 py-1 rounded-full">
-                  <Star className="w-4 h-4 fill-current" />
-                  <span className="text-sm font-semibold">{destination.rating}</span>
+              {/* Destination Image */}
+              <div className="relative h-48 -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl">
+                <img 
+                  src={`https://images.unsplash.com/photo-${
+                    destination.name === 'Rajasthan' ? '1599661046289-c6f1e72e1c3e' :
+                    destination.name === 'Kerala' ? '1602218452440-d6c83e15fa6f' :
+                    destination.name === 'Himachal Pradesh' ? '1626621341517-bbf3d9990a23' :
+                    destination.name === 'Goa' ? '1512343879784-a960bf40e7f2' :
+                    destination.name === 'Tamil Nadu' ? '1582510003544-4d00b7f74220' :
+                    destination.name === 'Uttarakhand' ? '1506905925346-21bda4d32df4' :
+                    '1524492412937-b28074a5d7da'
+                  }?w=600&h=400&fit=crop`}
+                  alt={destination.name}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-2xl font-bold text-white drop-shadow-lg mb-1">
+                        {destination.name}
+                      </h3>
+                      <p className="text-white/90 text-sm">{destination.description}</p>
+                    </div>
+                    <div className="flex items-center gap-1 text-white bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                      <Star className="w-4 h-4 fill-current" />
+                      <span className="text-sm font-semibold">{destination.rating}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
