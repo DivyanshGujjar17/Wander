@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { MapPin, Thermometer, Shield, Star, Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { MapPin, Thermometer, Shield, Star, Search, X } from "lucide-react";
 import { MotionButton } from "@/components/ui/motion-button";
 import { Input } from "@/components/ui/input";
 import WeatherWidget from "@/components/weather-widget";
@@ -154,8 +154,156 @@ const DestinationGrid = () => {
   };
 
   return (
-    <section className="py-20 px-6">
-      <div className="max-w-7xl mx-auto">
+    <>
+      {/* Full Screen Overlay for Selected Destination */}
+      <AnimatePresence>
+        {selectedDestination && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 overflow-y-auto"
+            onClick={() => setSelectedDestination(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="min-h-screen flex items-center justify-center p-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
+                {/* Close Button */}
+                <button
+                  onClick={() => setSelectedDestination(null)}
+                  className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-foreground hover:bg-wanderlust-gold hover:text-white transition-all shadow-lg"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+
+                {/* Destination Image Header */}
+                <div className="relative h-72 overflow-hidden rounded-t-3xl">
+                  <img 
+                    src={`https://images.unsplash.com/photo-${
+                      selectedDestination === 'Rajasthan' ? '1599661046289-c6f1e72e1c3e' :
+                      selectedDestination === 'Kerala' ? '1602218452440-d6c83e15fa6f' :
+                      selectedDestination === 'Himachal Pradesh' ? '1626621341517-bbf3d9990a23' :
+                      selectedDestination === 'Goa' ? '1512343879784-a960bf40e7f2' :
+                      selectedDestination === 'Tamil Nadu' ? '1582510003544-4d00b7f74220' :
+                      selectedDestination === 'Uttarakhand' ? '1506905925346-21bda4d32df4' :
+                      '1524492412937-b28074a5d7da'
+                    }?w=1200&h=600&fit=crop`}
+                    alt={selectedDestination}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <h2 className="text-4xl md:text-5xl font-bold text-white mb-2 drop-shadow-lg">
+                      {selectedDestination}
+                    </h2>
+                    <p className="text-xl text-white/90">
+                      {destinations.find(d => d.name === selectedDestination)?.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Content */}
+                <div className="p-8 space-y-8">
+                  {/* AI Info & Weather */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* AI-Powered Destination Info */}
+                    <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-6 border border-wanderlust-gold/20">
+                      <h3 className="text-xl font-bold text-wanderlust-gold mb-4">About this Destination</h3>
+                      {loadingInfo === selectedDestination ? (
+                        <div className="flex items-center gap-2 text-foreground/60">
+                          <div className="animate-spin w-5 h-5 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                          <span>Loading insights...</span>
+                        </div>
+                      ) : (
+                        <div className="text-foreground/80 leading-relaxed whitespace-pre-line">
+                          {destinationInfo[selectedDestination] || 'Loading...'}
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Weather Widget */}
+                    <div>
+                      <WeatherWidget city={selectedDestination} />
+                    </div>
+                  </div>
+
+                  {/* Quick Stats */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-gradient-to-r from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-4 border border-wanderlust-gold/20">
+                      <div className="flex items-center gap-3">
+                        <Thermometer className="w-6 h-6 text-wanderlust-gold" />
+                        <div>
+                          <div className="text-sm text-foreground/60">Temperature</div>
+                          <div className="text-xl font-bold text-wanderlust-gold">
+                            {destinations.find(d => d.name === selectedDestination)?.temperature}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+                      <div className="flex items-center gap-3">
+                        <Shield className="w-6 h-6 text-green-600" />
+                        <div>
+                          <div className="text-sm text-foreground/60">Safety</div>
+                          <div className="text-xl font-bold text-green-600">
+                            {destinations.find(d => d.name === selectedDestination)?.safety}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Available Locations */}
+                  <div>
+                    <h3 className="text-2xl font-bold text-wanderlust-gold mb-4">Available Visits</h3>
+                    {getLocationsByDestination(selectedDestination).length === 0 ? (
+                      <p className="text-foreground/60 text-center py-8 bg-wanderlust-surface rounded-xl">
+                        No locations available currently
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {getLocationsByDestination(selectedDestination).map((location) => (
+                          <motion.button
+                            key={location.id}
+                            onClick={() => {
+                              handleLocationClick(selectedDestination, location.name);
+                            }}
+                            className="text-left bg-gradient-to-r from-wanderlust-surface to-white hover:from-wanderlust-gold/10 hover:to-wanderlust-purple/10 rounded-xl p-4 transition-all border border-wanderlust-gold/20 hover:border-wanderlust-gold/40 shadow-sm hover:shadow-md"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h4 className="font-bold text-lg text-wanderlust-gold">{location.name}</h4>
+                                <p className="text-sm text-foreground/70 mt-1">{location.description}</p>
+                              </div>
+                              <div className="text-right ml-4">
+                                <div className="text-lg font-bold text-wanderlust-gold">
+                                  ₹{location.base_price.toLocaleString()}
+                                </div>
+                                <p className="text-xs text-foreground/60">per person</p>
+                              </div>
+                            </div>
+                          </motion.button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <section className="py-20 px-6">
+        <div className="max-w-7xl mx-auto">
         {/* Header with Search */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -231,142 +379,6 @@ const DestinationGrid = () => {
               className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-wanderlust-gold/20 shadow-lg hover:shadow-xl group cursor-pointer transition-all"
               onClick={() => handleDestinationClick(destination.name)}
             >
-              {/* AI Info & Weather Widget for Selected Destination */}
-              {selectedDestination === destination.name && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-4 space-y-3"
-                >
-                  {/* AI-Powered Destination Info */}
-                  <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-4 border border-wanderlust-gold/20">
-                    {loadingInfo === destination.name ? (
-                      <div className="flex items-center gap-2 text-sm text-foreground/60">
-                        <div className="animate-spin w-4 h-4 border-2 border-wanderlust-gold border-t-transparent rounded-full"></div>
-                        <span>Loading destination insights...</span>
-                      </div>
-                    ) : (
-                      <div className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
-                        {destinationInfo[destination.name] || 'Loading...'}
-                      </div>
-                    )}
-                  </div>
-                  
-                  <WeatherWidget city={destination.name} />
-                </motion.div>
-              )}
-              {/* Destination Image */}
-              <div className="relative h-48 -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl">
-                <img 
-                  src={`https://images.unsplash.com/photo-${
-                    destination.name === 'Rajasthan' ? '1599661046289-c6f1e72e1c3e' :
-                    destination.name === 'Kerala' ? '1602218452440-d6c83e15fa6f' :
-                    destination.name === 'Himachal Pradesh' ? '1626621341517-bbf3d9990a23' :
-                    destination.name === 'Goa' ? '1512343879784-a960bf40e7f2' :
-                    destination.name === 'Tamil Nadu' ? '1582510003544-4d00b7f74220' :
-                    destination.name === 'Uttarakhand' ? '1506905925346-21bda4d32df4' :
-                    '1524492412937-b28074a5d7da'
-                  }?w=600&h=400&fit=crop`}
-                  alt={destination.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-2xl font-bold text-white drop-shadow-lg mb-1">
-                        {destination.name}
-                      </h3>
-                      <p className="text-white/90 text-sm">{destination.description}</p>
-                    </div>
-                    <div className="flex items-center gap-1 text-white bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                      <Star className="w-4 h-4 fill-current" />
-                      <span className="text-sm font-semibold">{destination.rating}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Info Cards */}
-              <div className="space-y-3 mb-6">
-                <div className="flex items-center justify-between bg-gradient-to-r from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-lg p-3 border border-wanderlust-gold/20">
-                  <div className="flex items-center gap-2">
-                    <Thermometer className="w-4 h-4 text-wanderlust-gold" />
-                    <span className="text-sm font-medium text-foreground">Temperature</span>
-                  </div>
-                  <span className="text-sm font-bold text-wanderlust-gold">
-                    {destination.temperature}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-green-600" />
-                    <span className="text-sm font-medium text-foreground">Safety</span>
-                  </div>
-                  <span className="text-sm font-bold text-green-600">
-                    {destination.safety}
-                  </span>
-                </div>
-              </div>
-
-              {/* Highlights */}
-              <div className="mb-6">
-                <h4 className="text-sm font-semibold text-foreground mb-2">Popular Places:</h4>
-                <div className="flex flex-wrap gap-2">
-                  {destination.highlights.map((highlight, index) => (
-                    <span
-                      key={index}
-                      className="text-xs bg-gradient-to-r from-wanderlust-gold/20 to-wanderlust-purple/20 text-foreground font-medium px-3 py-1 rounded-full border border-wanderlust-gold/30"
-                    >
-                      {highlight}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Available Locations List */}
-              {selectedDestination === destination.name && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-4 space-y-2"
-                >
-                  <h4 className="text-sm font-semibold text-wanderlust-gold mb-2">Available Visits:</h4>
-                  {getLocationsByDestination(destination.name).length === 0 ? (
-                    <p className="text-sm text-foreground/60 text-center py-4">No locations available currently</p>
-                  ) : (
-                    getLocationsByDestination(destination.name).map((location) => (
-                    <motion.button
-                      key={location.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleLocationClick(destination.name, location.name);
-                      }}
-                      className="w-full text-left bg-gradient-to-r from-wanderlust-surface to-white hover:from-wanderlust-gold/10 hover:to-wanderlust-purple/10 rounded-lg p-3 transition-all border border-transparent hover:border-wanderlust-gold/30"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-semibold text-wanderlust-gold">{location.name}</h4>
-                          <p className="text-sm text-foreground/60">{location.description}</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="flex items-center gap-1 text-wanderlust-gold font-semibold">
-                            <span>₹{location.base_price.toLocaleString()}</span>
-                          </div>
-                          <p className="text-xs text-foreground/60">per person</p>
-                        </div>
-                      </div>
-                    </motion.button>
-                    ))
-                  )}
-                </motion.div>
-              )}
-
               {/* CTA Button */}
               <MotionButton
                 variant="explore"
@@ -409,6 +421,7 @@ const DestinationGrid = () => {
         </motion.div>
       </div>
     </section>
+    </>
   );
 };
 

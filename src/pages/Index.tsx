@@ -5,6 +5,7 @@ import HeroSection from "@/components/hero-section";
 import DestinationGrid from "@/components/destination-grid";
 import FeaturesSection from "@/components/features-section";
 import AboutSection from "@/components/about-section";
+import ContactSection from "@/components/contact-section";
 
 const Index = () => {
   return (
@@ -24,6 +25,7 @@ const Index = () => {
         </div>
         <FeaturesSection />
         <AboutSection />
+        <ContactSection />
       </main>
       <Footer />
     </motion.div>

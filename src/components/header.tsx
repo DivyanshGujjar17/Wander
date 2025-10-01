@@ -233,26 +233,26 @@ const Header = () => {
         </motion.div>
       </div>
 
-      {/* Search Results Dialog */}
+      {/* Search Results Dialog - Full Screen */}
       <Dialog open={isSearchDialogOpen} onOpenChange={setIsSearchDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-[95vw] w-full h-[95vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
+            <DialogTitle className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-wanderlust-gold to-wanderlust-purple bg-clip-text text-transparent">
               {searchQuery}
             </DialogTitle>
           </DialogHeader>
           {isSearching ? (
-            <div className="flex items-center justify-center py-12">
+            <div className="flex items-center justify-center py-24">
               <div className="flex flex-col items-center gap-4">
-                <div className="animate-spin w-12 h-12 border-4 border-wanderlust-gold border-t-transparent rounded-full"></div>
-                <p className="text-foreground/60">Discovering amazing places...</p>
+                <div className="animate-spin w-16 h-16 border-4 border-wanderlust-gold border-t-transparent rounded-full"></div>
+                <p className="text-lg text-foreground/60">Discovering amazing places...</p>
               </div>
             </div>
           ) : searchResults ? (
-            <div className="prose prose-sm max-w-none">
-              <div className="text-foreground/80 leading-relaxed whitespace-pre-line space-y-4">
+            <div className="prose prose-lg max-w-none py-6">
+              <div className="text-foreground/80 leading-relaxed whitespace-pre-line space-y-6">
                 {searchResults.split('\n\n').map((paragraph, idx) => (
-                  <p key={idx} className="text-base leading-relaxed">
+                  <p key={idx} className="text-lg leading-relaxed">
                     {paragraph}
                   </p>
                 ))}
