@@ -8,7 +8,8 @@ import {
   Instagram, 
   Youtube,
   Compass,
-  Heart
+  Heart,
+  MessageCircle
 } from "lucide-react";
 
 const Footer = () => {
@@ -88,11 +89,26 @@ const Footer = () => {
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="w-5 h-5 text-wanderlust-gold" />
-                  <span className="text-foreground/80">+918439920954</span>
+                  <a href="tel:+918439920954" className="text-foreground/80 hover:text-wanderlust-gold transition-colors">
+                    +91 8439920954
+                  </a>
+                </div>
+                <div className="flex items-center gap-3">
+                  <MessageCircle className="w-5 h-5 text-wanderlust-gold" />
+                  <a 
+                    href="https://wa.me/918439920954" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-foreground/80 hover:text-wanderlust-gold transition-colors"
+                  >
+                    WhatsApp Us
+                  </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="w-5 h-5 text-wanderlust-gold" />
-                  <span className="text-foreground/80">divyanshgujjar45@gmail.com</span>
+                  <a href="mailto:divyanshgujjar45@gmail.com" className="text-foreground/80 hover:text-wanderlust-gold transition-colors">
+                    divyanshgujjar45@gmail.com
+                  </a>
                 </div>
               </div>
             </motion.div>
