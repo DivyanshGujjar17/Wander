@@ -88,70 +88,19 @@ const Booking = () => {
     return true;
   };
 
-  const handleConfirmBooking = async () => {
+  const handleConfirmBooking = () => {
     if (!validateForm() || !user) return;
 
-    setLoading(true);
-    try {
-      // Create booking
-      const { data: booking, error: bookingError } = await supabase
-        .from('bookings')
-        .insert([
-          {
-            user_id: user.id,
-            location_id: bookingData.location.id,
-            number_of_people: bookingData.numberOfPeople,
-            total_price: bookingData.totalPrice,
-            upi_id: upiId,
-            booking_date: bookingData.bookingDate,
-            status: 'confirmed',
-          },
-        ])
-        .select()
-        .single();
-
-      if (bookingError) throw bookingError;
-
-      // Create travelers
-      const travelersData = travelers.map((traveler) => ({
-        booking_id: booking.id,
-        name: traveler.name,
-        id_number: traveler.idNumber,
-        id_type: traveler.idType,
-        age: parseInt(traveler.age),
-      }));
-
-      const { error: travelersError } = await supabase
-        .from('travelers')
-        .insert(travelersData);
-
-      if (travelersError) throw travelersError;
-
-      toast({
-        title: "Booking Confirmed!",
-        description: "Your trip has been successfully booked.",
-      });
-
-      navigate('/booking-success', { 
-        state: { 
-          bookingId: booking.id,
-          location: bookingData.location,
-          travelers: travelers.length,
-          totalPrice: bookingData.totalPrice,
-          upiId,
-        } 
-      });
-
-    } catch (error) {
-      console.error('Booking error:', error);
-      toast({
-        title: "Booking Failed",
-        description: "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
+    // Navigate to payment page with all data
+    navigate('/payment', {
+      state: {
+        location: bookingData.location,
+        numberOfPeople: bookingData.numberOfPeople,
+        bookingDate: bookingData.bookingDate,
+        totalPrice: bookingData.totalPrice,
+        travelers: travelers,
+      },
+    });
   };
 
   if (!bookingData || !user) {
@@ -332,7 +281,7 @@ const Booking = () => {
                   className="w-full"
                   disabled={loading}
                 >
-                  {loading ? 'Processing...' : 'Confirm Booking'}
+                  Proceed to Payment
                 </MotionButton>
               </div>
             </Card>

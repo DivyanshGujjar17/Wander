@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MapPin, Users, Calendar, ArrowLeft, IndianRupee } from 'lucide-react';
+import { MapPin, Users, Calendar, ArrowLeft, IndianRupee, Hotel, Star, UtensilsCrossed } from 'lucide-react';
 import { MotionButton } from '@/components/ui/motion-button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { getPlacesByLocation, Place } from '@/data/location-places';
 
 interface Location {
   id: string;
@@ -30,6 +31,7 @@ const LocationDetails = () => {
   const [loading, setLoading] = useState(true);
   const [locationDetails, setLocationDetails] = useState<string>('');
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [places, setPlaces] = useState<Place[]>([]);
 
   useEffect(() => {
     fetchLocation();
@@ -46,6 +48,10 @@ const LocationDetails = () => {
 
       if (error) throw error;
       setLocation(data);
+      
+      // Get popular places for this location
+      const locationPlaces = getPlacesByLocation(data.name);
+      setPlaces(locationPlaces);
       
       // Fetch detailed AI information about this specific location
       fetchLocationDetails(data.name, data.destination);
@@ -208,7 +214,7 @@ const LocationDetails = () => {
               <div className="mb-6 bg-gradient-to-br from-wanderlust-gold/5 to-wanderlust-purple/5 rounded-xl p-5 border border-wanderlust-gold/20">
                 <h3 className="text-lg font-bold text-wanderlust-gold mb-3 flex items-center gap-2">
                   <MapPin className="w-5 h-5" />
-                  Popular Places & Attractions
+                  About This Destination
                 </h3>
                 {loadingDetails ? (
                   <div className="space-y-2">
@@ -228,6 +234,67 @@ const LocationDetails = () => {
                   </div>
                 )}
               </div>
+
+              {/* Popular Places & Hotels */}
+              {places.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-wanderlust-gold mb-4">Popular Places & Hotels</h3>
+                  <div className="space-y-3">
+                    {places.filter(p => p.type === 'attraction').slice(0, 4).map((place, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1 }}
+                        className="flex items-start gap-3 p-3 rounded-lg bg-gradient-to-r from-wanderlust-gold/5 to-wanderlust-purple/5 border border-wanderlust-gold/10"
+                      >
+                        <MapPin className="w-4 h-4 text-wanderlust-gold mt-1 flex-shrink-0" />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-foreground">{place.name}</h4>
+                            {place.rating && (
+                              <div className="flex items-center gap-1 text-xs">
+                                <Star className="w-3 h-3 fill-wanderlust-gold text-wanderlust-gold" />
+                                <span className="text-foreground/70">{place.rating}</span>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-sm text-foreground/70 mt-1">{place.description}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                    
+                    <h4 className="text-md font-bold text-wanderlust-purple mt-6 mb-3 flex items-center gap-2">
+                      <Hotel className="w-4 h-4" />
+                      Recommended Hotels
+                    </h4>
+                    
+                    {places.filter(p => p.type === 'hotel').slice(0, 3).map((place, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: (idx + 4) * 0.1 }}
+                        className="flex items-start gap-3 p-3 rounded-lg bg-gradient-to-r from-wanderlust-purple/5 to-wanderlust-gold/5 border border-wanderlust-purple/10"
+                      >
+                        <Hotel className="w-4 h-4 text-wanderlust-purple mt-1 flex-shrink-0" />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-foreground">{place.name}</h4>
+                            {place.rating && (
+                              <div className="flex items-center gap-1 text-xs">
+                                <Star className="w-3 h-3 fill-wanderlust-gold text-wanderlust-gold" />
+                                <span className="text-foreground/70">{place.rating}</span>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-sm text-foreground/70 mt-1">{place.description}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-lg p-4 border border-wanderlust-gold/20">
