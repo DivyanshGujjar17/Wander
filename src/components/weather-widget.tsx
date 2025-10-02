@@ -79,22 +79,35 @@ const WeatherWidget = ({ city, onWeatherUpdate }: WeatherWidgetProps) => {
       setError(null);
 
       try {
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const API_KEY = "6e94ce0ca839440d83f141226250110";
+        const response = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${city},IN&appid=${API_KEY}&units=metric`
+        );
         
-        const cityKey = city.toLowerCase();
-        const weatherData = mockWeatherData[cityKey];
-        
-        if (weatherData) {
-          setWeather(weatherData);
-          onWeatherUpdate?.(weatherData);
-        } else {
-          throw new Error("Weather data not available for this location");
+        if (!response.ok) {
+          throw new Error("Failed to fetch weather data");
         }
+
+        const data = await response.json();
+        
+        const weatherData: WeatherData = {
+          location: `${data.name}, ${city}`,
+          temperature: Math.round(data.main.temp),
+          description: data.weather[0].description,
+          humidity: data.main.humidity,
+          windSpeed: Math.round(data.wind.speed * 3.6), // Convert m/s to km/h
+          icon: data.weather[0].main.toLowerCase(),
+        };
+        
+        setWeather(weatherData);
+        onWeatherUpdate?.(weatherData);
       } catch (err) {
+        console.error("Weather fetch error:", err);
         setError(err instanceof Error ? err.message : "Failed to fetch weather data");
-        // Fallback weather data
-        const fallbackWeather: WeatherData = {
+        
+        // Fallback to mock data if API fails
+        const cityKey = city.toLowerCase();
+        const fallbackWeather = mockWeatherData[cityKey] || {
           location: city,
           temperature: 25,
           description: "Pleasant",

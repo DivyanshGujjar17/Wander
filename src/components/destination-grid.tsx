@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Thermometer, Shield, Star, Search, X } from "lucide-react";
+import { MapPin, Thermometer, Shield, Star, Search, X, Sparkles, Check } from "lucide-react";
 import { MotionButton } from "@/components/ui/motion-button";
 import { Input } from "@/components/ui/input";
 import WeatherWidget from "@/components/weather-widget";
@@ -17,6 +17,7 @@ const destinations = [
     safety: "Very Safe",
     rating: 4.8,
     highlights: ["Jaipur", "Udaipur", "Jodhpur"],
+    places: ["Hawa Mahal", "Amber Fort", "City Palace Jaipur", "Lake Pichola", "Mehrangarh Fort", "Jaisalmer Fort", "Umaid Bhawan Palace"],
   },
   {
     id: 2,
@@ -26,6 +27,7 @@ const destinations = [
     safety: "Safe",
     rating: 4.9,
     highlights: ["Backwaters", "Munnar", "Kochi"],
+    places: ["Alleppey Houseboat", "Munnar Hill Station", "Fort Kochi", "Periyar Wildlife Sanctuary", "Varkala Beach", "Wayanad", "Athirapally Falls"],
   },
   {
     id: 3,
@@ -35,6 +37,7 @@ const destinations = [
     safety: "Very Safe",
     rating: 4.7,
     highlights: ["Shimla", "Manali", "Dharamshala"],
+    places: ["Shimla Ridge", "Rohtang Pass", "Kullu Valley", "McLeod Ganj", "Kasol", "Dalhousie", "Kufri"],
   },
   {
     id: 4,
@@ -44,6 +47,7 @@ const destinations = [
     safety: "Safe",
     rating: 4.6,
     highlights: ["Beaches", "Churches", "Nightlife"],
+    places: ["Calangute Beach", "Fort Aguada", "Basilica of Bom Jesus", "Palolem Beach", "Chapora Fort", "Anjuna Beach", "Spice Plantations"],
   },
   {
     id: 5,
@@ -53,6 +57,7 @@ const destinations = [
     safety: "Safe",
     rating: 4.5,
     highlights: ["Chennai", "Madurai", "Ooty"],
+    places: ["Madurai Meenakshi Temple", "Mahabalipuram", "Ooty Botanical Gardens", "Kanyakumari", "Thanjavur Brihadeeswarar Temple", "Kodaikanal", "Marina Beach"],
   },
   {
     id: 6,
@@ -62,6 +67,7 @@ const destinations = [
     safety: "Very Safe",
     rating: 4.8,
     highlights: ["Rishikesh", "Nainital", "Haridwar"],
+    places: ["Rishikesh Lakshman Jhula", "Haridwar Har Ki Pauri", "Mussoorie", "Jim Corbett National Park", "Auli", "Kedarnath Temple", "Badrinath Temple"],
   },
 ];
 
@@ -258,6 +264,30 @@ const DestinationGrid = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* Places to Visit */}
+                  {destinations.find(d => d.name === selectedDestination)?.places && (
+                    <div className="space-y-4">
+                      <h3 className="text-2xl font-bold text-wanderlust-gold flex items-center gap-2">
+                        <Sparkles className="w-6 h-6" />
+                        Places to Visit
+                      </h3>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {destinations.find(d => d.name === selectedDestination)?.places.map((place, index) => (
+                          <motion.div
+                            key={index}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="flex items-start gap-2 p-3 rounded-xl bg-gradient-to-br from-wanderlust-gold/5 to-wanderlust-purple/5 border border-wanderlust-gold/20 hover:border-wanderlust-gold/40 transition-all"
+                          >
+                            <Check className="w-4 h-4 text-wanderlust-gold flex-shrink-0 mt-0.5" />
+                            <span className="text-sm text-foreground/80 font-medium">{place}</span>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Available Locations */}
                   <div>
