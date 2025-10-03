@@ -39,21 +39,29 @@
 
     --radius: 1rem;
 
-    /* Custom Wanderland colors */
+    /* Custom Wanderland colors - Enhanced vibrant palette */
     --wanderlust-gold: 38 92% 50%;
     --wanderlust-purple: 262 83% 58%;
     --wanderlust-light: 0 0% 100%;
     --wanderlust-surface: 210 40% 98%;
+    --wanderlust-blue: 200 95% 55%;
+    --wanderlust-coral: 15 85% 60%;
+    --wanderlust-emerald: 160 85% 45%;
     
-    /* Gradients */
+    /* Gradients - More vibrant and eye-catching */
     --gradient-hero: linear-gradient(135deg, hsl(200 100% 95%), hsl(262 100% 95%));
     --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(210 40% 98%));
     --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%), hsl(35 100% 55%));
+    --gradient-vibrant: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(200 95% 55%) 50%, hsl(38 92% 50%) 100%);
+    --gradient-premium: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(15 85% 60%) 50%, hsl(262 83% 58%) 100%);
+    --gradient-soft: linear-gradient(135deg, hsl(200 100% 98%), hsl(262 100% 98%), hsl(45 100% 98%));
     
-    /* Shadows */
+    /* Shadows - More dramatic */
     --shadow-wanderlust: 0 25px 50px -12px hsl(262 83% 50% / 0.15);
     --shadow-glow: 0 10px 30px hsl(38 92% 50% / 0.3);
     --shadow-card: 0 4px 20px -2px hsl(222 84% 10% / 0.08);
+    --shadow-premium: 0 20px 60px -15px hsl(38 92% 50% / 0.4);
+    --shadow-vibrant: 0 15px 40px -10px hsl(262 83% 58% / 0.3);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
