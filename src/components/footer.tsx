@@ -15,34 +15,44 @@ import {
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const element = document.querySelector(href);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   const footerSections = [
     {
       title: "Explore",
       links: [
         { name: "Popular Destinations", href: "#destinations" },
-        { name: "Adventure Tours", href: "#adventure" },
-        { name: "Cultural Experiences", href: "#culture" },
-        { name: "Spiritual Journeys", href: "#spiritual" },
-        { name: "Wildlife Safaris", href: "#wildlife" },
+        { name: "Adventure Tours", href: "#features" },
+        { name: "Cultural Experiences", href: "#features" },
+        { name: "Spiritual Journeys", href: "#destinations" },
+        { name: "Wildlife Safaris", href: "#destinations" },
       ],
     },
     {
       title: "Services",
       links: [
-        { name: "Trip Planning", href: "#planning" },
-        { name: "Expert Guides", href: "#guides" },
-        { name: "Travel Insurance", href: "#insurance" },
-        { name: "Group Bookings", href: "#groups" },
-        { name: "Custom Packages", href: "#custom" },
+        { name: "Trip Planning", href: "#features" },
+        { name: "Expert Guides", href: "#features" },
+        { name: "Travel Insurance", href: "#features" },
+        { name: "Group Bookings", href: "#contact" },
+        { name: "Custom Packages", href: "#contact" },
       ],
     },
     {
       title: "Support",
       links: [
-        { name: "Help Center", href: "#help" },
-        { name: "Travel Tips", href: "#tips" },
-        { name: "Safety Guidelines", href: "#safety" },
-        { name: "Cancellation Policy", href: "#cancellation" },
+        { name: "Help Center", href: "#contact" },
+        { name: "Travel Tips", href: "#about" },
+        { name: "Safety Guidelines", href: "#about" },
+        { name: "Cancellation Policy", href: "#contact" },
         { name: "Contact Us", href: "#contact" },
       ],
     },
@@ -130,6 +140,7 @@ const Footer = () => {
                   <li key={link.name}>
                     <a
                       href={link.href}
+                      onClick={(e) => handleSmoothScroll(e, link.href)}
                       className="text-foreground/80 hover:text-wanderlust-gold transition-colors duration-300 hover:translate-x-1 transform inline-block"
                     >
                       {link.name}
@@ -213,10 +224,10 @@ const Footer = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex items-center gap-6 text-sm text-foreground/60"
             >
-              <a href="#privacy" className="hover:text-wanderlust-gold transition-colors">
+              <a href="#contact" onClick={(e) => handleSmoothScroll(e, '#contact')} className="hover:text-wanderlust-gold transition-colors">
                 Privacy Policy
               </a>
-              <a href="#terms" className="hover:text-wanderlust-gold transition-colors">
+              <a href="#contact" onClick={(e) => handleSmoothScroll(e, '#contact')} className="hover:text-wanderlust-gold transition-colors">
                 Terms of Service
               </a>
             </motion.div>

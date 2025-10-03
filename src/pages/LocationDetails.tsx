@@ -27,6 +27,8 @@ const LocationDetails = () => {
   
   const [location, setLocation] = useState<Location | null>(null);
   const [numberOfPeople, setNumberOfPeople] = useState(1);
+  const [numberOfDays, setNumberOfDays] = useState(1);
+  const [selectedHotel, setSelectedHotel] = useState('');
   const [bookingDate, setBookingDate] = useState('');
   const [loading, setLoading] = useState(true);
   const [locationDetails, setLocationDetails] = useState<string>('');
@@ -104,11 +106,22 @@ const LocationDetails = () => {
       return;
     }
 
-    const totalPrice = location ? location.base_price * numberOfPeople : 0;
+    if (!selectedHotel) {
+      toast({
+        title: "Hotel Required",
+        description: "Please select a hotel for your stay.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const totalPrice = location ? location.base_price * numberOfPeople * numberOfDays : 0;
     navigate('/booking', {
       state: {
         location,
         numberOfPeople,
+        numberOfDays,
+        selectedHotel,
         bookingDate,
         totalPrice,
       },
@@ -142,7 +155,8 @@ const LocationDetails = () => {
     );
   }
 
-  const totalPrice = location.base_price * numberOfPeople;
+  const totalPrice = location.base_price * numberOfPeople * numberOfDays;
+  const hotels = places.filter(p => p.type === 'hotel');
 
   return (
     <div className="min-h-screen bg-background">
@@ -326,7 +340,7 @@ const LocationDetails = () => {
               <div className="space-y-6">
                 <div>
                   <Label htmlFor="people" className="text-foreground/80">
-                    Number of People
+                    Number of Travelers
                   </Label>
                   <div className="relative mt-2">
                     <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
@@ -343,8 +357,48 @@ const LocationDetails = () => {
                 </div>
 
                 <div>
+                  <Label htmlFor="days" className="text-foreground/80">
+                    Number of Days
+                  </Label>
+                  <div className="relative mt-2">
+                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
+                    <Input
+                      id="days"
+                      type="number"
+                      min="1"
+                      max="30"
+                      value={numberOfDays}
+                      onChange={(e) => setNumberOfDays(parseInt(e.target.value) || 1)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="hotel" className="text-foreground/80">
+                    Select Hotel
+                  </Label>
+                  <div className="relative mt-2">
+                    <Hotel className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60 z-10" />
+                    <select
+                      id="hotel"
+                      value={selectedHotel}
+                      onChange={(e) => setSelectedHotel(e.target.value)}
+                      className="w-full pl-10 pr-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-wanderlust-gold appearance-none"
+                    >
+                      <option value="">Choose a hotel</option>
+                      {hotels.map((hotel) => (
+                        <option key={hotel.name} value={hotel.name}>
+                          {hotel.name} {hotel.rating && `(${hotel.rating}★)`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
                   <Label htmlFor="date" className="text-foreground/80">
-                    Booking Date
+                    Travel Start Date
                   </Label>
                   <div className="relative mt-2">
                     <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-foreground/60" />
@@ -360,10 +414,16 @@ const LocationDetails = () => {
                 </div>
 
                 <div className="bg-gradient-to-br from-wanderlust-gold/10 to-wanderlust-purple/10 rounded-xl p-5 border border-wanderlust-gold/20">
-                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-foreground/10">
-                    <span className="text-foreground/70">Base Price</span>
+                  <div className="flex items-center justify-between mb-2 text-sm">
+                    <span className="text-foreground/70">Base Price (per person/day)</span>
                     <span className="text-foreground font-medium">
-                      ₹{location.base_price.toLocaleString()} × {numberOfPeople}
+                      ₹{location.base_price.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-foreground/10 text-sm">
+                    <span className="text-foreground/70">Travelers × Days</span>
+                    <span className="text-foreground font-medium">
+                      {numberOfPeople} × {numberOfDays}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">

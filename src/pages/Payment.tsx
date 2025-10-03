@@ -39,6 +39,8 @@ interface PaymentState {
     base_price: number;
   };
   numberOfPeople: number;
+  numberOfDays: number;
+  selectedHotel: string;
   bookingDate: string;
   totalPrice: number;
   travelers: Array<{
@@ -91,9 +93,8 @@ const Payment = () => {
     setLoading(true);
 
     try {
-      // Test mode Razorpay key (you'll need to replace with actual key)
       const options: RazorpayOptions = {
-        key: 'rzp_test_zU9jZLYr6rvNsP', // Demo test key - replace with your actual key
+        key: 'rzp_test_sqBFHNe9D0eN9A',
         amount: paymentData.totalPrice * 100, // Amount in paise
         currency: 'INR',
         name: 'WanderLand Tours',
@@ -230,12 +231,20 @@ const Payment = () => {
                   <span className="text-foreground font-medium">{paymentData.location.name}</span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-foreground/70">Hotel</span>
+                  <span className="text-foreground font-medium">{paymentData.selectedHotel}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-foreground/70">Date</span>
                   <span className="text-foreground font-medium">{paymentData.bookingDate}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-foreground/70">Travelers</span>
                   <span className="text-foreground font-medium">{paymentData.numberOfPeople}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground/70">Days</span>
+                  <span className="text-foreground font-medium">{paymentData.numberOfDays}</span>
                 </div>
                 <hr className="border-wanderlust-gold/20 my-3" />
                 <div className="flex justify-between items-center text-lg font-bold">

@@ -19,6 +19,8 @@ interface LocationState {
     base_price: number;
   };
   numberOfPeople: number;
+  numberOfDays: number;
+  selectedHotel: string;
   bookingDate: string;
   totalPrice: number;
 }
@@ -96,6 +98,8 @@ const Booking = () => {
       state: {
         location: bookingData.location,
         numberOfPeople: bookingData.numberOfPeople,
+        numberOfDays: bookingData.numberOfDays,
+        selectedHotel: bookingData.selectedHotel,
         bookingDate: bookingData.bookingDate,
         totalPrice: bookingData.totalPrice,
         travelers: travelers,
@@ -226,12 +230,20 @@ const Booking = () => {
                   <span className="text-foreground">{bookingData.location.name}</span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-foreground/80">Hotel</span>
+                  <span className="text-foreground">{bookingData.selectedHotel}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-foreground/80">Date</span>
                   <span className="text-foreground">{bookingData.bookingDate}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-foreground/80">Travelers</span>
                   <span className="text-foreground">{bookingData.numberOfPeople}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground/80">Days</span>
+                  <span className="text-foreground">{bookingData.numberOfDays}</span>
                 </div>
                 <hr className="border-wanderlust-gold/20" />
                 <div className="flex justify-between font-bold text-lg">
