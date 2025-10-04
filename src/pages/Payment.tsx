@@ -132,13 +132,26 @@ const Payment = () => {
 
     try {
       console.log('Initializing Razorpay payment with amount:', paymentData.totalPrice);
-      
+
+      // Create order via Supabase Edge Function (secure, uses secret on server)
+      const { data: order, error: orderError } = await supabase.functions.invoke('create-razorpay-order', {
+        body: {
+          amount: paymentData.totalPrice * 100, // paise
+          currency: 'INR',
+          receipt: `wl_${Date.now()}_${user.id}`,
+        },
+      });
+
+      if (orderError) throw orderError;
+      if (!order?.id) throw new Error('Failed to create payment order');
+
       const options: RazorpayOptions = {
-        key: 'rzp_test_sqBFHNe9D0eN9A',
-        amount: paymentData.totalPrice * 100, // Amount in paise
-        currency: 'INR',
+        key: 'rzp_test_sqBFHNe9D0eN9A', // Test Key (public)
+        amount: order.amount,
+        currency: order.currency,
         name: 'WanderLand Tours',
         description: `Booking for ${paymentData.location.name}`,
+        order_id: order.id,
         handler: async function (response: any) {
           console.log('Payment successful:', response);
           // Payment successful
@@ -179,8 +192,8 @@ const Payment = () => {
           if (travelersError) throw travelersError;
 
           toast({
-            title: "Payment Successful!",
-            description: "Your booking has been confirmed.",
+            title: 'Payment Successful!',
+            description: 'Your booking has been confirmed.',
           });
 
           navigate('/booking-success', { 
@@ -209,22 +222,22 @@ const Payment = () => {
       razorpay.on('payment.failed', function (response: any) {
         console.error('Payment failed:', response);
         toast({
-          title: "Payment Failed",
-          description: response.error.description || "Payment was unsuccessful.",
-          variant: "destructive",
+          title: 'Payment Failed',
+          description: response.error.description || 'Payment was unsuccessful.',
+          variant: 'destructive',
         });
         setLoading(false);
       });
 
-      console.log('Opening Razorpay checkout...');
+      console.log('Opening Razorpay checkout with order:', order.id);
       razorpay.open();
       setLoading(false);
     } catch (error: any) {
       console.error('Payment error:', error);
       toast({
-        title: "Payment Error",
-        description: error?.message || "Something went wrong. Please try again.",
-        variant: "destructive",
+        title: 'Payment Error',
+        description: error?.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
       });
       setLoading(false);
     }
